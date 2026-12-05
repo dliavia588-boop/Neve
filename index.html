@@ -130,25 +130,30 @@
 
     /* === ПОЗИЦИИ ПРЕДМЕТОВ (легко подправить в %) === */
 
-    /* Зеркало на правой стене (перекрывает ракушку) */
+      /* Мягкие тени, чтобы предметы «стояли» на полу */
+    #neve img, #item_inventory img, #item_boss img, #item_shop img, #decor_plant1 img, #decor_plant2 img {
+      filter: drop-shadow(0 10px 10px rgba(15, 10, 20, 0.42));
+    }
+
+    /* Зеркало на правой стене (крупнее, полностью перекрывает ракушку) */
     #item_profile {
-      right: 1%;
-      top: 33%;
-      width: 22%;
+      right: -2%;
+      top: 31%;
+      width: 30%;
       z-index: 5;
     }
 
-    /* Светильник-медуза (висит чуть выше и левее от зеркала, под балкой) */
+    /* Светильник-медуза (крупнее) */
     #lamp {
-      right: 22%;
+      right: 17%;
       top: 17%;
-      width: 17%;
+      width: 24%;
       z-index: 6;
     }
 
     /* Свечение светильника вечером/ночью */
     #lamp.is-on img {
-      filter: drop-shadow(0 0 18px rgba(255, 215, 110, 0.95)) brightness(1.15);
+      filter: drop-shadow(0 0 22px rgba(255, 215, 110, 0.95)) brightness(1.15);
     }
 
     #lamp.is-on::after {
@@ -165,11 +170,11 @@
       animation: lampPulse 3s ease-in-out infinite;
     }
 
-    /* Подзорная труба слева у окна (развернули, чтобы смотрела в окно) */
+    /* Подзорная труба слева у окна (высокая, достаёт до подоконника) */
     #item_boss {
-      left: 4%;
-      bottom: 27%;
-      width: 26%;
+      left: -1%;
+      bottom: 26%;
+      width: 37%;
       z-index: 8;
     }
 
@@ -177,56 +182,57 @@
       transform: scaleX(-1);
     }
 
-    /* Сундук у правой стены */
+    /* Сундук у правой стены (крупный и основательный) */
     #item_inventory {
-      right: 3%;
-      bottom: 27%;
-      width: 31%;
+      right: 0%;
+      bottom: 26%;
+      width: 43%;
       z-index: 9;
     }
 
     /* Корзинка с ракушками (передний план слева) */
     #item_shop {
-      left: 4%;
-      bottom: 9%;
-      width: 26%;
+      left: 0%;
+      bottom: 5%;
+      width: 35%;
       z-index: 16;
     }
 
-    /* Подушка (уютно на коврике справа) */
+    /* Подушка (крупнее, справа на коврике) */
     #decor_plant1 {
-      right: 10%;
-      bottom: 10%;
-      width: 21%;
-      z-index: 14;
+      right: 2%;
+      bottom: 6%;
+      width: 28%;
+      z-index: 16;
     }
 
     /* Игрушка (рядом с Неве на коврике слева) */
     #decor_plant2 {
-      left: 20%;
-      bottom: 20%;
-      width: 15%;
+      left: 16%;
+      bottom: 19%;
+      width: 21%;
       z-index: 13;
     }
 
-    /* Большой пушистый коврик */
+    /* Огромный пушистый коврик на весь пол */
     #decor_rug {
       left: 50%;
-      bottom: 7%;
-      width: 88%;
+      bottom: 3%;
+      width: 104%;
       transform: translateX(-50%);
       z-index: 7;
       pointer-events: none;
     }
 
-    /* Сам Неве в центре коврика */
+    /* Сам Неве — крупный, в центре композиции */
     #neve {
       left: 50%;
-      bottom: 13%;
-      width: 47%;
+      bottom: 10%;
+      width: 60%;
       transform: translateX(-50%);
       z-index: 15;
     }
+    
     
 
     #neve img {
