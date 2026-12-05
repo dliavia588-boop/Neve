@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Домик Неве</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d1b2a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #fff;
+    }
+
+    /* Главная сцена (9:16 на весь экран телефона) */
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      max-width: 500px;
+      margin: 0 auto;
+      overflow: hidden;
+      background-size: cover;
+      background-position: center;
+      transition: background-image 0.6s ease;
+    }
+
+    /* Верхняя панель (HUD) */
+    .hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-card {
+      background: rgba(15, 32, 54, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 8px 12px;
+      pointer-events: auto;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .player-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .player-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .shells {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      color: #ffe082;
+    }
+
+    .stats-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 125px;
+      font-size: 11px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bar-bg {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    /* Базовые стили для всех объектов в комнате */
+    .obj {
+      position: absolute;
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.3s ease;
+      transform-origin: bottom center;
+    }
+
+    .obj img {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+    }
+
+    .obj:active {
+      transform: scale(0.93);
+    }
+
+    /* === ПОЗИЦИИ ПРЕДМЕТОВ (легко подправить в %) === */
+
+    /* Зеркало на стене (Профиль) */
+    #item_profile {
+      left: 7%;
+      top: 24%;
+      width: 22%;
+      z-index: 5;
+    }
+
+    /* Светильник */
+    #lamp {
+      right: 9%;
+      top: 23%;
+      width: 18%;
+      z-index: 6;
+    }
+
+    /* Свечение светильника вечером/ночью */
+    #lamp.is-on img {
+      filter: drop-shadow(0 0 18px rgba(255, 215, 110, 0.95)) brightness(1.15);
+    }
+
+    #lamp.is-on::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 190%;
+      height: 190%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(255, 224, 130, 0.42) 0%, rgba(255, 224, 130, 0) 70%);
+      pointer-events: none;
+      z-index: -1;
+      animation: lampPulse 3s ease-in-out infinite;
+    }
+
+    /* Подзорная труба (Босс) */
+    #item_boss {
+      right: 6%;
+      bottom: 33%;
+      width: 25%;
+      z-index: 8;
+    }
+
+    /* Сундук (Инвентарь) */
+    #item_inventory {
+      left: 4%;
+      bottom: 22%;
+      width: 28%;
+      z-index: 10;
+    }
+
+    /* Корзинка с ракушками (Магазин) */
+    #item_shop {
+      right: 5%;
+      bottom: 14%;
+      width: 25%;
+      z-index: 12;
+    }
+
+    /* Подушка (Декор 1) */
+    #decor_plant1 {
+      left: 16%;
+      bottom: 13%;
+      width: 20%;
+      z-index: 9;
+    }
+
+    /* Игрушка (Декор 2) */
+    #decor_plant2 {
+      right: 27%;
+      bottom: 26%;
+      width: 15%;
+      z-index: 9;
+    }
+
+    /* Коврик под Неве */
+    #decor_rug {
+      left: 50%;
+      bottom: 11%;
+      width: 68%;
+      transform: translateX(-50%);
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    /* Сам Неве */
+    #neve {
+      left: 50%;
+      bottom: 16%;
+      width: 48%;
+      transform: translateX(-50%);
+      z-index: 15;
+    }
+
+    #neve img {
+      animation: breathe 3.2s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    #neve.hop img {
+      animation: hop 0.45s ease;
+    }
+
+    /* Облачко с фразой Неве */
+    .speech-bubble {
+      position: absolute;
+      left: 50%;
+      bottom: 50%;
+      transform: translateX(-50%) scale(0.8);
+      background: rgba(255, 255, 255, 0.94);
+      color: #1b365d;
+      padding: 8px 14px;
+      border-radius: 18px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      max-width: 72%;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 25;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .speech-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Вылетающие частицы (сердечки, пузырьки, Zzz) */
+    .particle {
+      position: absolute;
+      font-size: 22px;
+      pointer-events: none;
+      z-index: 26;
+      animation: floatUp 1.3s ease-out forwards;
+    }
+
+    /* Всплывающее окно при нажатии на предмет */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 18, 32, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 82%;
+      background: linear-gradient(180deg, #1d3557 0%, #102138 100%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      transform: translateY(14px);
+      transition: transform 0.25s ease;
+    }
+
+    .modal-backdrop.open .modal {
+      transform: translateY(0);
+    }
+
+    .modal h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      line-height: 1.45;
+      color: #d6e4f0;
+      margin-bottom: 16px;
+    }
+
+    .modal-btn {
+      background: #48cae4;
+      color: #0b1e33;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 22px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Нижняя тестовая панель (потом уберём) */
+    .dev-bar {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 35;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .dev-btn {
+      background: rgba(15, 32, 54, 0.72);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .dev-btn.active {
+      background: #48cae4;
+      color: #0b1e33;
+      font-weight: 700;
+    }
+
+    /* Анимации */
+    @keyframes breathe {
+      0%, 100% { transform: scaleY(1) scaleX(1); }
+      50% { transform: scaleY(1.025) scaleX(0.985); }
+    }
+
+    @keyframes hop {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-16px) scale(1.05); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      100% { opacity: 0; transform: translate(-50%, -75px) scale(1.25); }
+    }
+
+    @keyframes lampPulse {
+      0%, 100% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene" id="scene">
+    <!-- Верхний HUD -->
+    <div class="hud">
+      <div class="hud-card player-info">
+        <div class="player-name" id="playerName">Пловец</div>
+        <div class="shells">🐚 <span id="shellsCount">1604</span></div>
+      </div>
+
+      <div class="hud-card stats-card">
+        <div class="stat-row">
+          <span>🐟</span>
+          <div class="bar-bg"><div class="bar-fill" style="width: 75%; background: #ff9f1c;"></div></div>
+        </div>
+        <div class="stat-row">
+          <span>⚡</span>
+          <div class="bar-bg"><div class="bar-fill" style="width: 80%; background: #4cc9f0;"></div></div>
+        </div>
+        <div class="stat-row">
+          <span>❤️</span>
+          <div class="bar-bg"><div class="bar-fill" style="width: 90%; background: #ff5d8f;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Интерьер и интерактивные предметы -->
+    <div class="obj" id="item_profile" onclick="openModal('🪞 Профиль и Имя', 'Здесь будут твои достижения, симпатия с Неве и смена уникального имени.')">
+      <img src="https://i.postimg.cc/Bbpzhhh4/1000041282-Photoroom.png" alt="Зеркало" />
+    </div>
+
+    <div class="obj" id="lamp" onclick="toggleLamp()">
+      <img src="https://i.postimg.cc/BvJK3MN9/1000041284-Photoroom.png" alt="Светильник" />
+    </div>
+
+    <div class="obj" id="decor_rug">
+      <img src="https://i.postimg.cc/6QCvJFCZ/1000041279-Photoroom.png" alt="Коврик" />
+    </div>
+
+    <div class="obj" id="item_boss" onclick="openModal('🔭 Битва с Боссом', 'В подзорную трубу видно Глубоководного Краба! Скоро сюда можно будет зайти и ударить его за ракушки.')">
+      <img src="https://i.postimg.cc/rsHHXdLb/1000041291-Photoroom.png" alt="Подзорная труба" />
+    </div>
+
+    <div class="obj" id="decor_plant1" onclick="showBubble('Мягкая подушка! Неве любит на ней дремать.')">
+      <img src="https://i.postimg.cc/MKDDQMLb/1000041296-Photoroom.png" alt="Подушка" />
+    </div>
+
+    <div class="obj" id="decor_plant2" onclick="showBubble('Любимая игрушка Неве! *писк-писк*')">
+      <img src="https://i.postimg.cc/x1p3srnP/1000041297-Photoroom.png" alt="Игрушка" />
+    </div>
+
+    <div class="obj" id="item_inventory" onclick="openModal('🧳 Инвентарь и Гардероб', 'Тут будут лежать твои вкусняшки, костюмы для Неве и трофеи с Босса.')">
+      <img src="https://i.postimg.cc/9fzqzr3L/1000041288-Photoroom.png" alt="Сундук" />
+    </div>
+
+    <div class="obj" id="item_shop" onclick="openModal('🐚 Магазин Ракушек', 'Скоро здесь можно будет купить вкусняшки, одежду для Неве и декор для домика!')">
+      <img src="https://i.postimg.cc/rph3CZPw/1000041293-Photoroom.png" alt="Магазин" />
+    </div>
+
+    <!-- Сам Неве -->
+    <div class="speech-bubble" id="speechBubble">Пиии! 🦦</div>
+    <div class="obj" id="neve" onclick="petNeve(event)">
+      <img id="neveImg" src="https://i.postimg.cc/Kjm06nVJ/1000041302-Photoroom.png" alt="Неве" />
+    </div>
+
+    <!-- Модалка-заглушка -->
+    <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal()">
+      <div class="modal" onclick="event.stopPropagation()">
+        <h3 id="modalTitle">Заголовок</h3>
+        <p id="modalText">Описание</p>
+        <button class="modal-btn" onclick="closeModal()">Понятно</button>
+      </div>
+    </div>
+
+    <!-- Тестовая панель переключения времени и эмоций -->
+    <div class="dev-bar">
+      <button class="dev-btn" onclick="setTimeOfDay('morning')">🌅 Утро</button>
+      <button class="dev-btn" onclick="setTimeOfDay('day')">☀️ День</button>
+      <button class="dev-btn" onclick="setTimeOfDay('evening')">🌇 Вечер</button>
+      <button class="dev-btn" onclick="setTimeOfDay('night')">🌙 Ночь</button>
+      <button class="dev-btn" onclick="setMood('idle')">🦦 Норм</button>
+      <button class="dev-btn" onclick="setMood('hungry')">🍽️ Голод</button>
+      <button class="dev-btn" onclick="setMood('sad')">🥺 Грусть</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const user = tg.initDataUnsafe?.user;
+      if (user?.first_name) {
+        document.getElementById("playerName").textContent = user.first_name;
+      }
+    }
+
+    const ASSETS = {
+      rooms: {
+        morning: "https://i.postimg.cc/zvjs92P4/Solnecnyj-inter'er-pribreznogo-domika.png",
+        day: "https://i.postimg.cc/Kv9XfVTS/Solnecnyj-inter'er-u-mora.png",
+        evening: "https://i.postimg.cc/zG3scjwT/Zakatnaa-komnata-u-mora.png",
+        night: "https://i.postimg.cc/MGQhWpFT/Lunnaa-noc'-v-morskom-domike.png"
+      },
+      neve: {
+        idle: "https://i.postimg.cc/Kjm06nVJ/1000041302-Photoroom.png",
+        happy: "https://i.postimg.cc/tCCrDNFs/1000041303-Photoroom.png",
+        playful1: "https://i.postimg.cc/FHwDrt8s/1000041304-Photoroom.png",
+        playful2: "https://i.postimg.cc/BbhBRRHz/1000041306-Photoroom.png",
+        sleep: "https://i.postimg.cc/76k9z3xy/1000041305-Photoroom.png",
+        hungry: "https://i.postimg.cc/BQ6g2QG1/1000041307-Photoroom.png",
+        sad: "https://i.postimg.cc/6Qsfsr4K/1000041308-Photoroom.png"
+      }
+    };
+
+    const PHRASES = {
+      happy: [
+        "Пиии! Мне так нравится, когда ты гладишь меня!",
+        "Неве довольно щурится и пускает пузырьки 🫧",
+        "Ты самый лучший пловец в этом океане!"
+      ],
+      playful: [
+        "Догони мой хвост, если сможешь! 🦦",
+        "Выдрик крутится волчком от радости!",
+        "Брызги во все стороны! Поиграем ещё?"
+      ],
+      sleep: [
+        "Тссс... Неве видит сны о вкусных крабах... 💤",
+        "*Тихое уютное сопение*"
+      ],
+      hungry: [
+        "Животик урчит... Может, найдётся рыбка? 🐟",
+        "Я смотрю на пустую миску с надеждой..."
+      ],
+      sad: [
+        "Мне немножко грустно... Погладь меня ещё? 🥺",
+        "Неве вздыхает и жмётся к тебе поближе."
+      ]
+    };
+
+    let currentTime = "day";
+    let baseMood = "idle";
+    let reactTimer = null;
+    let bubbleTimer = null;
+
+    const scene = document.getElementById("scene");
+    const neveEl = document.getElementById("neve");
+    const neveImg = document.getElementById("neveImg");
+    const lampEl = document.getElementById("lamp");
+    const bubbleEl = document.getElementById("speechBubble");
+
+    function setTimeOfDay(time) {
+      currentTime = time;
+      scene.style.backgroundImage = `url("${ASSETS.rooms[time]}")`;
+
+      // Автоматически включаем ночник вечером и ночью
+      if (time === "evening" || time === "night") {
+        lampEl.classList.add("is-on");
+      } else {
+        lampEl.classList.remove("is-on");
+      }
+
+      // Ночью Неве спит
+      if (time === "night") {
+        neveImg.src = ASSETS.neve.sleep;
+      } else {
+        neveImg.src = ASSETS.neve[baseMood];
+      }
+    }
+
+    function setMood(mood) {
+      baseMood = mood;
+      if (currentTime !== "night") {
+        neveImg.src = ASSETS.neve[mood];
+      }
+    }
+
+    function toggleLamp() {
+      lampEl.classList.toggle("is-on");
+      const isOn = lampEl.classList.contains("is-on");
+      showBubble(isOn ? "Стало так уютно! ✨" : "Выключили свет 🌙");
+    }
+
+    function petNeve(event) {
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+
+      neveEl.classList.remove("hop");
+      void neveEl.offsetWidth;
+      neveEl.classList.add("hop");
+
+      if (currentTime === "night") {
+        spawnParticle("💤", event);
+        showBubble(randomFrom(PHRASES.sleep));
+        return;
+      }
+
+      if (baseMood === "hungry") {
+        spawnParticle("🐟", event);
+        showBubble(randomFrom(PHRASES.hungry));
+        return;
+      }
+
+      if (baseMood === "sad") {
+        spawnParticle("💙", event);
+        showBubble(randomFrom(PHRASES.sad));
+        return;
+      }
+
+      // Чередуем радостную и игривые позы
+      const reactions = ["happy", "playful1", "playful2"];
+      const pick = randomFrom(reactions);
+      neveImg.src = ASSETS.neve[pick];
+
+      if (pick === "happy") {
+        spawnParticle("💖", event);
+        showBubble(randomFrom(PHRASES.happy));
+      } else {
+        spawnParticle("🫧", event);
+        showBubble(randomFrom(PHRASES.playful));
+      }
+
+      clearTimeout(reactTimer);
+      reactTimer = setTimeout(() => {
+        if (currentTime !== "night") {
+          neveImg.src = ASSETS.neve[baseMood];
+        }
+      }, 2200);
+    }
+
+    function showBubble(text) {
+      bubbleEl.textContent = text;
+      bubbleEl.classList.add("show");
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => {
+        bubbleEl.classList.remove("show");
+      }, 2600);
+    }
+
+    function spawnParticle(emoji, event) {
+      const rect = scene.getBoundingClientRect();
+      const x = event ? event.clientX - rect.left : rect.width / 2;
+      const y = event ? event.clientY - rect.top - 20 : rect.height * 0.6;
+
+      const el = document.createElement("div");
+      el.className = "particle";
+      el.textContent = emoji;
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      scene.appendChild(el);
+      setTimeout(() => el.remove(), 1300);
+    }
+
+    function openModal(title, text) {
+      if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalText").textContent = text;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function randomFrom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // Определяем реальное время суток при запуске
+    const hour = new Date().getHours();
+    if (hour >= 6 && hour < 11) setTimeOfDay("morning");
+    else if (hour >= 11 && hour < 17) setTimeOfDay("day");
+    else if (hour >= 17 && hour < 22) setTimeOfDay("evening");
+    else setTimeOfDay("night");
+  </script>
+</body>
+</html>
