@@ -23,7 +23,6 @@
       color: #fff;
     }
 
-    /* Главная сцена (9:16 на весь экран телефона) */
     .scene {
       position: relative;
       width: 100vw;
@@ -36,7 +35,7 @@
       transition: background-image 0.6s ease;
     }
 
-    /* Верхняя панель (HUD) */
+    /* Верхний HUD */
     .hud {
       position: absolute;
       top: 12px;
@@ -68,18 +67,8 @@
       font-size: 13px;
     }
 
-    .player-name {
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    .shells {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-weight: 600;
-      color: #ffe082;
-    }
+    .player-name { font-weight: 700; font-size: 14px; }
+    .shells { display: flex; align-items: center; gap: 4px; font-weight: 600; color: #ffe082; }
 
     .stats-card {
       display: flex;
@@ -89,32 +78,15 @@
       font-size: 11px;
     }
 
-    .stat-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .stat-row { display: flex; align-items: center; gap: 6px; }
+    .bar-bg { flex: 1; height: 6px; background: rgba(255, 255, 255, 0.2); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
 
-    .bar-bg {
-      flex: 1;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 4px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      border-radius: 4px;
-      transition: width 0.3s ease;
-    }
-
-    /* Базовые стили для всех объектов в комнате */
+    /* Базовые стили объектов */
     .obj {
       position: absolute;
       cursor: pointer;
-      transition: transform 0.18s ease, filter 0.3s ease;
-      transform-origin: bottom center;
+      transform-origin: center center;
     }
 
     .obj img {
@@ -124,34 +96,41 @@
       pointer-events: none;
     }
 
-    .obj:active {
-      transform: scale(0.93);
+    .scene:not(.edit-mode) .obj:active {
+      transform: scale(0.95);
     }
 
-    /* === ПОЗИЦИИ ПРЕДМЕТОВ (легко подправить в %) === */
+    /* Режим редактора */
+    .scene.edit-mode .obj {
+      touch-action: none;
+      pointer-events: auto !important;
+    }
 
-      /* Мягкие тени, чтобы предметы «стояли» на полу */
+    .scene.edit-mode .obj.selected {
+      outline: 2px dashed #48cae4;
+      outline-offset: 2px;
+      background: rgba(72, 202, 228, 0.12);
+      border-radius: 10px;
+    }
+
+    /* Тени */
     #neve img, #item_inventory img, #item_boss img, #item_shop img, #decor_plant1 img, #decor_plant2 img {
       filter: drop-shadow(0 10px 10px rgba(15, 10, 20, 0.42));
     }
 
-    /* Зеркало на правой стене (крупнее, полностью перекрывает ракушку) */
-    #item_profile {
-      right: -2%;
-      top: 31%;
-      width: 30%;
-      z-index: 5;
-    }
+    /* Стартовые позиции */
+    #item_profile { left: 72%; top: 31%; width: 30%; z-index: 5; }
+    #lamp { left: 58%; top: 45%; width: 20%; z-index: 10; }
+    #item_boss { left: -1%; top: 53%; width: 37%; z-index: 8; }
+    #item_boss img { transform: scaleX(-1); }
+    #item_inventory { left: 57%; top: 57%; width: 43%; z-index: 9; }
+    #item_shop { left: 0%; top: 76%; width: 35%; z-index: 16; }
+    #decor_plant1 { left: 70%; top: 79%; width: 28%; z-index: 16; }
+    #decor_plant2 { left: 16%; top: 69%; width: 21%; z-index: 13; }
+    #decor_rug { left: -2%; top: 72%; width: 104%; z-index: 7; pointer-events: none; }
+    #neve { left: 20%; top: 62%; width: 60%; z-index: 15; }
 
-    /* Светильник-медуза (крупнее) */
-    #lamp {
-      right: 17%;
-      top: 17%;
-      width: 24%;
-      z-index: 6;
-    }
-
-    /* Свечение светильника вечером/ночью */
+    /* Свечение светильника */
     #lamp.is-on img {
       filter: drop-shadow(0 0 22px rgba(255, 215, 110, 0.95)) brightness(1.15);
     }
@@ -170,85 +149,14 @@
       animation: lampPulse 3s ease-in-out infinite;
     }
 
-    /* Подзорная труба слева у окна (высокая, достаёт до подоконника) */
-    #item_boss {
-      left: -1%;
-      bottom: 26%;
-      width: 37%;
-      z-index: 8;
-    }
+    #neve img { animation: breathe 3.2s ease-in-out infinite; transform-origin: bottom center; }
+    #neve.hop img { animation: hop 0.45s ease; }
 
-    #item_boss img {
-      transform: scaleX(-1);
-    }
-
-    /* Сундук у правой стены (крупный и основательный) */
-    #item_inventory {
-      right: 0%;
-      bottom: 26%;
-      width: 43%;
-      z-index: 9;
-    }
-
-    /* Корзинка с ракушками (передний план слева) */
-    #item_shop {
-      left: 0%;
-      bottom: 5%;
-      width: 35%;
-      z-index: 16;
-    }
-
-    /* Подушка (крупнее, справа на коврике) */
-    #decor_plant1 {
-      right: 2%;
-      bottom: 6%;
-      width: 28%;
-      z-index: 16;
-    }
-
-    /* Игрушка (рядом с Неве на коврике слева) */
-    #decor_plant2 {
-      left: 16%;
-      bottom: 19%;
-      width: 21%;
-      z-index: 13;
-    }
-
-    /* Огромный пушистый коврик на весь пол */
-    #decor_rug {
-      left: 50%;
-      bottom: 3%;
-      width: 104%;
-      transform: translateX(-50%);
-      z-index: 7;
-      pointer-events: none;
-    }
-
-    /* Сам Неве — крупный, в центре композиции */
-    #neve {
-      left: 50%;
-      bottom: 10%;
-      width: 60%;
-      transform: translateX(-50%);
-      z-index: 15;
-    }
-    
-    
-
-    #neve img {
-      animation: breathe 3.2s ease-in-out infinite;
-      transform-origin: bottom center;
-    }
-
-    #neve.hop img {
-      animation: hop 0.45s ease;
-    }
-
-    /* Облачко с фразой Неве */
+    /* Облачко с фразой */
     .speech-bubble {
       position: absolute;
       left: 50%;
-      bottom: 50%;
+      top: 48%;
       transform: translateX(-50%) scale(0.8);
       background: rgba(255, 255, 255, 0.94);
       color: #1b365d;
@@ -264,13 +172,8 @@
       z-index: 25;
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
+    .speech-bubble.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
-    .speech-bubble.show {
-      opacity: 1;
-      transform: translateX(-50%) scale(1);
-    }
-
-    /* Вылетающие частицы (сердечки, пузырьки, Zzz) */
     .particle {
       position: absolute;
       font-size: 22px;
@@ -279,80 +182,102 @@
       animation: floatUp 1.3s ease-out forwards;
     }
 
-    /* Всплывающее окно при нажатии на предмет */
+    /* Модалка */
     .modal-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(8, 18, 32, 0.55);
+      background: rgba(8, 18, 32, 0.6);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 50;
+      z-index: 60;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
-
-    .modal-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
 
     .modal {
-      width: 82%;
+      width: 86%;
       background: linear-gradient(180deg, #1d3557 0%, #102138 100%);
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 22px;
-      padding: 20px;
+      padding: 18px;
       text-align: center;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-      transform: translateY(14px);
-      transition: transform 0.25s ease;
     }
-
-    .modal-backdrop.open .modal {
-      transform: translateY(0);
+    .modal h3 { font-size: 17px; margin-bottom: 8px; }
+    .modal p { font-size: 13px; line-height: 1.45; color: #d6e4f0; margin-bottom: 14px; }
+    .modal textarea {
+      width: 100%;
+      height: 160px;
+      background: #0b1626;
+      color: #90e0ef;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 11px;
+      font-family: monospace;
+      margin-bottom: 12px;
+      user-select: text;
     }
-
-    .modal h3 {
-      font-size: 18px;
-      margin-bottom: 8px;
-    }
-
-    .modal p {
-      font-size: 14px;
-      line-height: 1.45;
-      color: #d6e4f0;
-      margin-bottom: 16px;
-    }
-
     .modal-btn {
       background: #48cae4;
       color: #0b1e33;
       border: none;
       border-radius: 12px;
-      padding: 10px 22px;
+      padding: 10px 20px;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
     }
 
-    /* Нижняя тестовая панель (потом уберём) */
-    .dev-bar {
+    /* Панель редактора (появляется сверху при включении) */
+    .editor-panel {
       position: absolute;
-      bottom: 10px;
+      top: 76px;
       left: 10px;
       right: 10px;
-      z-index: 35;
+      z-index: 45;
+      background: rgba(11, 24, 42, 0.9);
+      border: 1px solid #48cae4;
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+    }
+    .editor-panel.visible { display: flex; }
+    .editor-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .editor-label { font-size: 12px; font-weight: 700; color: #90e0ef; }
+    .ed-btn {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ed-btn.primary { background: #48cae4; color: #0b1e33; border: none; }
+
+    /* Нижняя тестовая панель */
+    .dev-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      z-index: 40;
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
     }
-
     .dev-btn {
-      background: rgba(15, 32, 54, 0.72);
+      background: rgba(15, 32, 54, 0.78);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 10px;
@@ -361,34 +286,12 @@
       cursor: pointer;
       backdrop-filter: blur(6px);
     }
+    .dev-btn.active { background: #48cae4; color: #0b1e33; font-weight: 700; }
 
-    .dev-btn.active {
-      background: #48cae4;
-      color: #0b1e33;
-      font-weight: 700;
-    }
-
-    /* Анимации */
-    @keyframes breathe {
-      0%, 100% { transform: scaleY(1) scaleX(1); }
-      50% { transform: scaleY(1.025) scaleX(0.985); }
-    }
-
-    @keyframes hop {
-      0% { transform: translateY(0) scale(1); }
-      40% { transform: translateY(-16px) scale(1.05); }
-      100% { transform: translateY(0) scale(1); }
-    }
-
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
-      100% { opacity: 0; transform: translate(-50%, -75px) scale(1.25); }
-    }
-
-    @keyframes lampPulse {
-      0%, 100% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
-      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
-    }
+    @keyframes breathe { 0%, 100% { transform: scaleY(1) scaleX(1); } 50% { transform: scaleY(1.025) scaleX(0.985); } }
+    @keyframes hop { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-16px) scale(1.05); } 100% { transform: translateY(0) scale(1); } }
+    @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); } 100% { opacity: 0; transform: translate(-50%, -75px) scale(1.25); } }
+    @keyframes lampPulse { 0%, 100% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } }
   </style>
 </head>
 <body>
@@ -399,80 +302,86 @@
         <div class="player-name" id="playerName">Пловец</div>
         <div class="shells">🐚 <span id="shellsCount">1604</span></div>
       </div>
-
       <div class="hud-card stats-card">
-        <div class="stat-row">
-          <span>🐟</span>
-          <div class="bar-bg"><div class="bar-fill" style="width: 75%; background: #ff9f1c;"></div></div>
-        </div>
-        <div class="stat-row">
-          <span>⚡</span>
-          <div class="bar-bg"><div class="bar-fill" style="width: 80%; background: #4cc9f0;"></div></div>
-        </div>
-        <div class="stat-row">
-          <span>❤️</span>
-          <div class="bar-bg"><div class="bar-fill" style="width: 90%; background: #ff5d8f;"></div></div>
-        </div>
+        <div class="stat-row"><span>🐟</span><div class="bar-bg"><div class="bar-fill" style="width: 75%; background: #ff9f1c;"></div></div></div>
+        <div class="stat-row"><span>⚡</span><div class="bar-bg"><div class="bar-fill" style="width: 80%; background: #4cc9f0;"></div></div></div>
+        <div class="stat-row"><span>❤️</span><div class="bar-bg"><div class="bar-fill" style="width: 90%; background: #ff5d8f;"></div></div></div>
       </div>
     </div>
 
-    <!-- Интерьер и интерактивные предметы -->
-    <div class="obj" id="item_profile" onclick="openModal('🪞 Профиль и Имя', 'Здесь будут твои достижения, симпатия с Неве и смена уникального имени.')">
+    <!-- Панель редактора -->
+    <div class="editor-panel" id="editorPanel">
+      <div class="editor-row">
+        <span class="editor-label" id="selectedName">Нажми на любой предмет</span>
+        <button class="ed-btn primary" onclick="exportCSS()">📋 Скопировать код</button>
+      </div>
+      <div class="editor-row">
+        <button class="ed-btn" onclick="resizeSelected(-3)">➖ Размер</button>
+        <button class="ed-btn" onclick="resizeSelected(3)">➕ Размер</button>
+        <button class="ed-btn" onclick="layerSelected(-1)">⬇️ Ниже</button>
+        <button class="ed-btn" onclick="layerSelected(1)">⬆️ Выше</button>
+        <button class="ed-btn" onclick="flipSelected()">↔️</button>
+      </div>
+    </div>
+
+    <!-- Объекты -->
+    <div class="obj" id="item_profile" data-title="Зеркало" onclick="if(!editMode) openModal('🪞 Профиль и Имя', 'Здесь будут твои достижения, симпатия с Неве и смена уникального имени.')">
       <img src="https://i.postimg.cc/Bbpzhhh4/1000041282-Photoroom.png" alt="Зеркало" />
     </div>
 
-    <div class="obj" id="lamp" onclick="toggleLamp()">
+    <div class="obj" id="lamp" data-title="Светильник" onclick="if(!editMode) toggleLamp()">
       <img src="https://i.postimg.cc/BvJK3MN9/1000041284-Photoroom.png" alt="Светильник" />
     </div>
 
-    <div class="obj" id="decor_rug">
+    <div class="obj" id="decor_rug" data-title="Коврик">
       <img src="https://i.postimg.cc/6QCvJFCZ/1000041279-Photoroom.png" alt="Коврик" />
     </div>
 
-    <div class="obj" id="item_boss" onclick="openModal('🔭 Битва с Боссом', 'В подзорную трубу видно Глубоководного Краба! Скоро сюда можно будет зайти и ударить его за ракушки.')">
+    <div class="obj" id="item_boss" data-title="Подзорная труба" onclick="if(!editMode) openModal('🔭 Битва с Боссом', 'В подзорную трубу видно Глубоководного Краба! Скоро сюда можно будет зайти и ударить его за ракушки.')">
       <img src="https://i.postimg.cc/rsHHXdLb/1000041291-Photoroom.png" alt="Подзорная труба" />
     </div>
 
-    <div class="obj" id="decor_plant1" onclick="showBubble('Мягкая подушка! Неве любит на ней дремать.')">
+    <div class="obj" id="decor_plant1" data-title="Подушка" onclick="if(!editMode) showBubble('Мягкая подушка! Неве любит на ней дремать.')">
       <img src="https://i.postimg.cc/MKDDQMLb/1000041296-Photoroom.png" alt="Подушка" />
     </div>
 
-    <div class="obj" id="decor_plant2" onclick="showBubble('Любимая игрушка Неве! *писк-писк*')">
+    <div class="obj" id="decor_plant2" data-title="Игрушка" onclick="if(!editMode) showBubble('Любимая игрушка Неве! *писк-писк*')">
       <img src="https://i.postimg.cc/x1p3srnP/1000041297-Photoroom.png" alt="Игрушка" />
     </div>
 
-    <div class="obj" id="item_inventory" onclick="openModal('🧳 Инвентарь и Гардероб', 'Тут будут лежать твои вкусняшки, костюмы для Неве и трофеи с Босса.')">
+    <div class="obj" id="item_inventory" data-title="Сундук" onclick="if(!editMode) openModal('🧳 Инвентарь и Гардероб', 'Тут будут лежать твои вкусняшки, костюмы для Неве и трофеи с Босса.')">
       <img src="https://i.postimg.cc/9fzqzr3L/1000041288-Photoroom.png" alt="Сундук" />
     </div>
 
-    <div class="obj" id="item_shop" onclick="openModal('🐚 Магазин Ракушек', 'Скоро здесь можно будет купить вкусняшки, одежду для Неве и декор для домика!')">
+    <div class="obj" id="item_shop" data-title="Корзинка" onclick="if(!editMode) openModal('🐚 Магазин Ракушек', 'Скоро здесь можно будет купить вкусняшки, одежду для Неве и декор для домика!')">
       <img src="https://i.postimg.cc/rph3CZPw/1000041293-Photoroom.png" alt="Магазин" />
     </div>
 
-    <!-- Сам Неве -->
     <div class="speech-bubble" id="speechBubble">Пиии! 🦦</div>
-    <div class="obj" id="neve" onclick="petNeve(event)">
+    <div class="obj" id="neve" data-title="Неве" onclick="if(!editMode) petNeve(event)">
       <img id="neveImg" src="https://i.postimg.cc/Kjm06nVJ/1000041302-Photoroom.png" alt="Неве" />
     </div>
 
-    <!-- Модалка-заглушка -->
+    <!-- Модалка -->
     <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal()">
       <div class="modal" onclick="event.stopPropagation()">
         <h3 id="modalTitle">Заголовок</h3>
         <p id="modalText">Описание</p>
-        <button class="modal-btn" onclick="closeModal()">Понятно</button>
+        <textarea id="exportArea" style="display:none;" readonly></textarea>
+        <button class="modal-btn" onclick="closeModal()">Закрыть</button>
       </div>
     </div>
 
-    <!-- Тестовая панель переключения времени и эмоций -->
+    <!-- Нижняя панель -->
     <div class="dev-bar">
-      <button class="dev-btn" onclick="setTimeOfDay('morning')">🌅 Утро</button>
-      <button class="dev-btn" onclick="setTimeOfDay('day')">☀️ День</button>
-      <button class="dev-btn" onclick="setTimeOfDay('evening')">🌇 Вечер</button>
-      <button class="dev-btn" onclick="setTimeOfDay('night')">🌙 Ночь</button>
-      <button class="dev-btn" onclick="setMood('idle')">🦦 Норм</button>
-      <button class="dev-btn" onclick="setMood('hungry')">🍽️ Голод</button>
-      <button class="dev-btn" onclick="setMood('sad')">🥺 Грусть</button>
+      <button class="dev-btn" id="editToggleBtn" onclick="toggleEditMode()">✏️ Редактор</button>
+      <button class="dev-btn" onclick="setTimeOfDay('morning')">🌅</button>
+      <button class="dev-btn" onclick="setTimeOfDay('day')">☀️</button>
+      <button class="dev-btn" onclick="setTimeOfDay('evening')">🌇</button>
+      <button class="dev-btn" onclick="setTimeOfDay('night')">🌙</button>
+      <button class="dev-btn" onclick="setMood('idle')">🦦</button>
+      <button class="dev-btn" onclick="setMood('hungry')">🍽️</button>
+      <button class="dev-btn" onclick="setMood('sad')">🥺</button>
     </div>
   </div>
 
@@ -482,9 +391,7 @@
       tg.ready();
       tg.expand();
       const user = tg.initDataUnsafe?.user;
-      if (user?.first_name) {
-        document.getElementById("playerName").textContent = user.first_name;
-      }
+      if (user?.first_name) document.getElementById("playerName").textContent = user.first_name;
     }
 
     const ASSETS = {
@@ -506,34 +413,16 @@
     };
 
     const PHRASES = {
-      happy: [
-        "Пиии! Мне так нравится, когда ты гладишь меня!",
-        "Неве довольно щурится и пускает пузырьки 🫧",
-        "Ты самый лучший пловец в этом океане!"
-      ],
-      playful: [
-        "Догони мой хвост, если сможешь! 🦦",
-        "Выдрик крутится волчком от радости!",
-        "Брызги во все стороны! Поиграем ещё?"
-      ],
-      sleep: [
-        "Тссс... Неве видит сны о вкусных крабах... 💤",
-        "*Тихое уютное сопение*"
-      ],
-      hungry: [
-        "Животик урчит... Может, найдётся рыбка? 🐟",
-        "Я смотрю на пустую миску с надеждой..."
-      ],
-      sad: [
-        "Мне немножко грустно... Погладь меня ещё? 🥺",
-        "Неве вздыхает и жмётся к тебе поближе."
-      ]
+      happy: ["Пиии! Мне так нравится, когда ты гладишь меня!", "Неве довольно щурится и пускает пузырьки 🫧", "Ты самый лучший пловец в этом океане!"],
+      playful: ["Догони мой хвост, если сможешь! 🦦", "Выдрик крутится волчком от радости!", "Брызги во все стороны! Поиграем ещё?"],
+      sleep: ["Тссс... Неве видит сны о вкусных крабах... 💤", "*Тихое уютное сопение*"],
+      hungry: ["Животик урчит... Может, найдётся рыбка? 🐟", "Я смотрю на пустую миску с надеждой..."],
+      sad: ["Мне немножко грустно... Погладь меня ещё? 🥺", "Неве вздыхает и жмётся к тебе поближе."]
     };
 
-    let currentTime = "day";
-    let baseMood = "idle";
-    let reactTimer = null;
-    let bubbleTimer = null;
+    let currentTime = "day", baseMood = "idle", reactTimer = null, bubbleTimer = null;
+    let editMode = false, selectedEl = null, dragging = false;
+    let startX = 0, startY = 0, startLeft = 0, startTop = 0;
 
     const scene = document.getElementById("scene");
     const neveEl = document.getElementById("neve");
@@ -541,98 +430,152 @@
     const lampEl = document.getElementById("lamp");
     const bubbleEl = document.getElementById("speechBubble");
 
+    function toggleEditMode() {
+      editMode = !editMode;
+      scene.classList.toggle("edit-mode", editMode);
+      document.getElementById("editorPanel").classList.toggle("visible", editMode);
+      document.getElementById("editToggleBtn").classList.toggle("active", editMode);
+      if (!editMode && selectedEl) {
+        selectedEl.classList.remove("selected");
+        selectedEl = null;
+      }
+    }
+
+    function selectObj(el) {
+      if (selectedEl) selectedEl.classList.remove("selected");
+      selectedEl = el;
+      selectedEl.classList.add("selected");
+      const z = getComputedStyle(el).zIndex;
+      const w = Math.round((el.offsetWidth / scene.offsetWidth) * 100);
+      document.getElementById("selectedName").textContent = `${el.dataset.title} (${w}%, слой ${z})`;
+    }
+
+    function resizeSelected(delta) {
+      if (!selectedEl) return;
+      const curW = (selectedEl.offsetWidth / scene.offsetWidth) * 100;
+      const nextW = Math.max(8, Math.min(140, Math.round(curW + delta)));
+      selectedEl.style.width = nextW + "%";
+      selectObj(selectedEl);
+    }
+
+    function layerSelected(delta) {
+      if (!selectedEl) return;
+      const curZ = parseInt(getComputedStyle(selectedEl).zIndex) || 10;
+      selectedEl.style.zIndex = Math.max(1, Math.min(24, curZ + delta));
+      selectObj(selectedEl);
+    }
+
+    function flipSelected() {
+      if (!selectedEl) return;
+      const img = selectedEl.querySelector("img");
+      const isFlipped = img.dataset.flipped === "1" || getComputedStyle(img).transform.includes("-1");
+      img.dataset.flipped = isFlipped ? "0" : "1";
+      img.style.transform = isFlipped ? "scaleX(1)" : "scaleX(-1)";
+    }
+
+    function exportCSS() {
+      const ids = ["item_profile", "lamp", "item_boss", "item_inventory", "item_shop", "decor_plant1", "decor_plant2", "decor_rug", "neve"];
+      const rectS = scene.getBoundingClientRect();
+      let css = "";
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        const r = el.getBoundingClientRect();
+        const left = (((r.left - rectS.left) / rectS.width) * 100).toFixed(1);
+        const top = (((r.top - rectS.top) / rectS.height) * 100).toFixed(1);
+        const width = ((r.width / rectS.width) * 100).toFixed(1);
+        const z = getComputedStyle(el).zIndex;
+        css += `#${id} { left: ${left}%; top: ${top}%; width: ${width}%; z-index: ${z}; }\n`;
+        const img = el.querySelector("img");
+        if (img && img.style.transform === "scaleX(-1)") {
+          css += `#${id} img { transform: scaleX(-1); }\n`;
+        }
+      });
+
+      if (navigator.clipboard) navigator.clipboard.writeText(css).catch(() => {});
+      document.getElementById("modalTitle").textContent = "📋 Координаты готовы!";
+      document.getElementById("modalText").textContent = "Код скопирован (или скопируй его из окна ниже) и отправь мне в чат:";
+      const area = document.getElementById("exportArea");
+      area.style.display = "block";
+      area.value = css;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    // Перетаскивание пальцем / мышкой
+    document.querySelectorAll(".obj").forEach(el => {
+      el.addEventListener("pointerdown", e => {
+        if (!editMode) return;
+        e.preventDefault();
+        selectObj(el);
+        dragging = true;
+        const rectS = scene.getBoundingClientRect();
+        const rectE = el.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        startLeft = rectE.left - rectS.left;
+        startTop = rectE.top - rectS.top;
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener("pointermove", e => {
+        if (!editMode || !dragging || selectedEl !== el) return;
+        const rectS = scene.getBoundingClientRect();
+        const newLeft = ((startLeft + (e.clientX - startX)) / rectS.width) * 100;
+        const newTop = ((startTop + (e.clientY - startY)) / rectS.height) * 100;
+        el.style.left = newLeft.toFixed(1) + "%";
+        el.style.top = newTop.toFixed(1) + "%";
+      });
+
+      el.addEventListener("pointerup", () => { dragging = false; });
+      el.addEventListener("pointercancel", () => { dragging = false; });
+    });
+
     function setTimeOfDay(time) {
       currentTime = time;
       scene.style.backgroundImage = `url("${ASSETS.rooms[time]}")`;
-
-      // Автоматически включаем ночник вечером и ночью
-      if (time === "evening" || time === "night") {
-        lampEl.classList.add("is-on");
-      } else {
-        lampEl.classList.remove("is-on");
-      }
-
-      // Ночью Неве спит
-      if (time === "night") {
-        neveImg.src = ASSETS.neve.sleep;
-      } else {
-        neveImg.src = ASSETS.neve[baseMood];
-      }
+      lampEl.classList.toggle("is-on", time === "evening" || time === "night");
+      neveImg.src = time === "night" ? ASSETS.neve.sleep : ASSETS.neve[baseMood];
     }
 
     function setMood(mood) {
       baseMood = mood;
-      if (currentTime !== "night") {
-        neveImg.src = ASSETS.neve[mood];
-      }
+      if (currentTime !== "night") neveImg.src = ASSETS.neve[mood];
     }
 
     function toggleLamp() {
       lampEl.classList.toggle("is-on");
-      const isOn = lampEl.classList.contains("is-on");
-      showBubble(isOn ? "Стало так уютно! ✨" : "Выключили свет 🌙");
+      showBubble(lampEl.classList.contains("is-on") ? "Стало так уютно! ✨" : "Выключили свет 🌙");
     }
 
     function petNeve(event) {
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-
       neveEl.classList.remove("hop");
       void neveEl.offsetWidth;
       neveEl.classList.add("hop");
 
-      if (currentTime === "night") {
-        spawnParticle("💤", event);
-        showBubble(randomFrom(PHRASES.sleep));
-        return;
-      }
+      if (currentTime === "night") { spawnParticle("💤", event); showBubble(randomFrom(PHRASES.sleep)); return; }
+      if (baseMood === "hungry") { spawnParticle("🐟", event); showBubble(randomFrom(PHRASES.hungry)); return; }
+      if (baseMood === "sad") { spawnParticle("💙", event); showBubble(randomFrom(PHRASES.sad)); return; }
 
-      if (baseMood === "hungry") {
-        spawnParticle("🐟", event);
-        showBubble(randomFrom(PHRASES.hungry));
-        return;
-      }
-
-      if (baseMood === "sad") {
-        spawnParticle("💙", event);
-        showBubble(randomFrom(PHRASES.sad));
-        return;
-      }
-
-      // Чередуем радостную и игривые позы
-      const reactions = ["happy", "playful1", "playful2"];
-      const pick = randomFrom(reactions);
+      const pick = randomFrom(["happy", "playful1", "playful2"]);
       neveImg.src = ASSETS.neve[pick];
-
-      if (pick === "happy") {
-        spawnParticle("💖", event);
-        showBubble(randomFrom(PHRASES.happy));
-      } else {
-        spawnParticle("🫧", event);
-        showBubble(randomFrom(PHRASES.playful));
-      }
+      spawnParticle(pick === "happy" ? "💖" : "🫧", event);
+      showBubble(randomFrom(pick === "happy" ? PHRASES.happy : PHRASES.playful));
 
       clearTimeout(reactTimer);
-      reactTimer = setTimeout(() => {
-        if (currentTime !== "night") {
-          neveImg.src = ASSETS.neve[baseMood];
-        }
-      }, 2200);
+      reactTimer = setTimeout(() => { if (currentTime !== "night") neveImg.src = ASSETS.neve[baseMood]; }, 2200);
     }
 
     function showBubble(text) {
       bubbleEl.textContent = text;
       bubbleEl.classList.add("show");
       clearTimeout(bubbleTimer);
-      bubbleTimer = setTimeout(() => {
-        bubbleEl.classList.remove("show");
-      }, 2600);
+      bubbleTimer = setTimeout(() => bubbleEl.classList.remove("show"), 2600);
     }
 
     function spawnParticle(emoji, event) {
       const rect = scene.getBoundingClientRect();
       const x = event ? event.clientX - rect.left : rect.width / 2;
       const y = event ? event.clientY - rect.top - 20 : rect.height * 0.6;
-
       const el = document.createElement("div");
       el.className = "particle";
       el.textContent = emoji;
@@ -646,6 +589,7 @@
       if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
       document.getElementById("modalTitle").textContent = title;
       document.getElementById("modalText").textContent = text;
+      document.getElementById("exportArea").style.display = "none";
       document.getElementById("modalBackdrop").classList.add("open");
     }
 
@@ -653,11 +597,8 @@
       document.getElementById("modalBackdrop").classList.remove("open");
     }
 
-    function randomFrom(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
+    function randomFrom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-    // Определяем реальное время суток при запуске
     const hour = new Date().getHours();
     if (hour >= 6 && hour < 11) setTimeOfDay("morning");
     else if (hour >= 11 && hour < 17) setTimeOfDay("day");
