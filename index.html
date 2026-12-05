@@ -27,7 +27,6 @@
       position: relative;
       width: 100vw;
       height: 100dvh;
-      
       max-width: 500px;
       margin: 0 auto;
       overflow: hidden;
@@ -88,6 +87,7 @@
       position: absolute;
       cursor: pointer;
       transform-origin: center center;
+      transition: transform 0.18s ease;
     }
 
     .obj img {
@@ -95,41 +95,45 @@
       height: auto;
       display: block;
       pointer-events: none;
+      transition: filter 0.6s ease;
     }
 
-    .scene:not(.edit-mode) .obj:active {
+    .obj:active {
       transform: scale(0.95);
     }
 
-    /* Режим редактора */
-    .scene.edit-mode .obj {
-      touch-action: none;
-      pointer-events: auto !important;
-    }
+    /* Твои точные позиции */
+    #item_profile { left: 72.3%; top: 26.9%; width: 33.0%; z-index: 5; }
+    #lamp { left: 62.9%; top: 43.0%; width: 23.0%; z-index: 10; }
+    #item_boss { left: -13.6%; top: 39.5%; width: 55.0%; z-index: 4; }
+    #item_inventory { left: 59.9%; top: 46.4%; width: 46.0%; z-index: 9; }
+    #item_shop { left: 65.3%; top: 70.2%; width: 62.0%; z-index: 15; }
+    #decor_plant1 { left: 27.0%; top: 46.5%; width: 25.0%; z-index: 15; }
+    #decor_plant1 img { transform: scaleX(-1); }
+    #decor_plant2 { left: -14.4%; top: 70.5%; width: 48.0%; z-index: 16; }
+    #decor_rug { left: -8.3%; top: 63.3%; width: 119.0%; z-index: 7; pointer-events: none; }
+    #neve { left: 16.4%; top: 57.1%; width: 66.0%; z-index: 15; }
 
-    .scene.edit-mode .obj.selected {
-      outline: 2px dashed #48cae4;
-      outline-offset: 2px;
-      background: rgba(72, 202, 228, 0.12);
-      border-radius: 10px;
-    }
-
-    /* Тени */
+    /* Тени днём и утром */
     #neve img, #item_inventory img, #item_boss img, #item_shop img, #decor_plant1 img, #decor_plant2 img {
-      filter: drop-shadow(0 10px 10px rgba(15, 10, 20, 0.42));
+      filter: drop-shadow(0 10px 10px rgba(15, 10, 20, 0.38));
     }
 
-    /* Стартовые позиции */
-    #item_profile { left: 72%; top: 31%; width: 30%; z-index: 5; }
-    #lamp { left: 58%; top: 45%; width: 20%; z-index: 10; }
-    #item_boss { left: -1%; top: 53%; width: 37%; z-index: 8; }
-    #item_boss img { transform: scaleX(-1); }
-    #item_inventory { left: 57%; top: 57%; width: 43%; z-index: 9; }
-    #item_shop { left: 0%; top: 76%; width: 35%; z-index: 16; }
-    #decor_plant1 { left: 70%; top: 79%; width: 28%; z-index: 16; }
-    #decor_plant2 { left: 16%; top: 69%; width: 21%; z-index: 13; }
-    #decor_rug { left: -2%; top: 72%; width: 104%; z-index: 7; pointer-events: none; }
-    #neve { left: 20%; top: 62%; width: 60%; z-index: 15; }
+    /* Атмосферное освещение: Вечер (тёплый закат) */
+    .scene.time-evening .obj:not(#lamp):not(#decor_rug) img {
+      filter: sepia(0.2) saturate(1.12) brightness(0.94) drop-shadow(0 10px 10px rgba(35, 15, 20, 0.42));
+    }
+    .scene.time-evening #decor_rug img {
+      filter: sepia(0.22) brightness(0.92);
+    }
+
+    /* Атмосферное освещение: Ночь (лунный полумрак) */
+    .scene.time-night .obj:not(#lamp):not(#decor_rug) img {
+      filter: brightness(0.68) contrast(1.06) saturate(0.88) drop-shadow(0 10px 12px rgba(5, 10, 25, 0.65));
+    }
+    .scene.time-night #decor_rug img {
+      filter: brightness(0.62) saturate(0.8) hue-rotate(-8deg);
+    }
 
     /* Свечение светильника */
     #lamp.is-on img {
@@ -141,10 +145,10 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 190%;
-      height: 190%;
+      width: 210%;
+      height: 210%;
       transform: translate(-50%, -50%);
-      background: radial-gradient(circle, rgba(255, 224, 130, 0.42) 0%, rgba(255, 224, 130, 0) 70%);
+      background: radial-gradient(circle, rgba(255, 224, 130, 0.45) 0%, rgba(255, 224, 130, 0) 70%);
       pointer-events: none;
       z-index: -1;
       animation: lampPulse 3s ease-in-out infinite;
@@ -157,7 +161,7 @@
     .speech-bubble {
       position: absolute;
       left: 50%;
-      top: 48%;
+      top: 47%;
       transform: translateX(-50%) scale(0.8);
       background: rgba(255, 255, 255, 0.94);
       color: #1b365d;
@@ -183,7 +187,7 @@
       animation: floatUp 1.3s ease-out forwards;
     }
 
-    /* Модалка */
+    /* Модалка-заглушка */
     .modal-backdrop {
       position: absolute;
       inset: 0;
@@ -200,95 +204,51 @@
     .modal-backdrop.open { opacity: 1; pointer-events: auto; }
 
     .modal {
-      width: 86%;
+      width: 84%;
       background: linear-gradient(180deg, #1d3557 0%, #102138 100%);
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 22px;
-      padding: 18px;
+      padding: 20px;
       text-align: center;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
-    .modal h3 { font-size: 17px; margin-bottom: 8px; }
-    .modal p { font-size: 13px; line-height: 1.45; color: #d6e4f0; margin-bottom: 14px; }
-    .modal textarea {
-      width: 100%;
-      height: 160px;
-      background: #0b1626;
-      color: #90e0ef;
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 10px;
-      padding: 8px;
-      font-size: 11px;
-      font-family: monospace;
-      margin-bottom: 12px;
-      user-select: text;
-    }
+    .modal h3 { font-size: 18px; margin-bottom: 8px; }
+    .modal p { font-size: 14px; line-height: 1.45; color: #d6e4f0; margin-bottom: 16px; }
     .modal-btn {
       background: #48cae4;
       color: #0b1e33;
       border: none;
       border-radius: 12px;
-      padding: 10px 20px;
+      padding: 10px 22px;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
     }
 
-    /* Панель редактора (появляется сверху при включении) */
-    .editor-panel {
-      position: absolute;
-      top: 76px;
-      left: 10px;
-      right: 10px;
-      z-index: 45;
-      background: rgba(11, 24, 42, 0.9);
-      border: 1px solid #48cae4;
-      border-radius: 14px;
-      padding: 8px 10px;
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      backdrop-filter: blur(8px);
-    }
-    .editor-panel.visible { display: flex; }
-    .editor-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-    .editor-label { font-size: 12px; font-weight: 700; color: #90e0ef; }
-    .ed-btn {
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .ed-btn.primary { background: #48cae4; color: #0b1e33; border: none; }
-
-    /* Нижняя тестовая панель */
+    /* Мини-панель для теста времени и эмоций (уберём при подключении базы) */
     .dev-bar {
       position: fixed;
-      
       bottom: 8px;
-      left: 8px;
-      right: 8px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 40;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 5px;
+      gap: 6px;
+      background: rgba(15, 32, 54, 0.65);
+      padding: 5px 8px;
+      border-radius: 14px;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
     .dev-btn {
-      background: rgba(15, 32, 54, 0.78);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 10px;
-      padding: 5px 8px;
-      font-size: 11px;
+      background: transparent;
+      border: none;
+      font-size: 16px;
       cursor: pointer;
-      backdrop-filter: blur(6px);
+      padding: 2px 4px;
+      border-radius: 8px;
     }
-    .dev-btn.active { background: #48cae4; color: #0b1e33; font-weight: 700; }
+    .dev-btn:active { background: rgba(255, 255, 255, 0.2); }
 
     @keyframes breathe { 0%, 100% { transform: scaleY(1) scaleX(1); } 50% { transform: scaleY(1.025) scaleX(0.985); } }
     @keyframes hop { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-16px) scale(1.05); } 100% { transform: translateY(0) scale(1); } }
@@ -311,56 +271,41 @@
       </div>
     </div>
 
-    <!-- Панель редактора -->
-    <div class="editor-panel" id="editorPanel">
-      <div class="editor-row">
-        <span class="editor-label" id="selectedName">Нажми на любой предмет</span>
-        <button class="ed-btn primary" onclick="exportCSS()">📋 Скопировать код</button>
-      </div>
-      <div class="editor-row">
-        <button class="ed-btn" onclick="resizeSelected(-3)">➖ Размер</button>
-        <button class="ed-btn" onclick="resizeSelected(3)">➕ Размер</button>
-        <button class="ed-btn" onclick="layerSelected(-1)">⬇️ Ниже</button>
-        <button class="ed-btn" onclick="layerSelected(1)">⬆️ Выше</button>
-        <button class="ed-btn" onclick="flipSelected()">↔️</button>
-      </div>
-    </div>
-
-    <!-- Объекты -->
-    <div class="obj" id="item_profile" data-title="Зеркало" onclick="if(!editMode) openModal('🪞 Профиль и Имя', 'Здесь будут твои достижения, симпатия с Неве и смена уникального имени.')">
+    <!-- Объекты комнаты -->
+    <div class="obj" id="item_profile" onclick="openModal('🪞 Профиль и Имя', 'Здесь будут твои достижения, симпатия с Неве и смена уникального имени.')">
       <img src="https://i.postimg.cc/Bbpzhhh4/1000041282-Photoroom.png" alt="Зеркало" />
     </div>
 
-    <div class="obj" id="lamp" data-title="Светильник" onclick="if(!editMode) toggleLamp()">
+    <div class="obj" id="lamp" onclick="toggleLamp()">
       <img src="https://i.postimg.cc/BvJK3MN9/1000041284-Photoroom.png" alt="Светильник" />
     </div>
 
-    <div class="obj" id="decor_rug" data-title="Коврик">
+    <div class="obj" id="decor_rug">
       <img src="https://i.postimg.cc/6QCvJFCZ/1000041279-Photoroom.png" alt="Коврик" />
     </div>
 
-    <div class="obj" id="item_boss" data-title="Подзорная труба" onclick="if(!editMode) openModal('🔭 Битва с Боссом', 'В подзорную трубу видно Глубоководного Краба! Скоро сюда можно будет зайти и ударить его за ракушки.')">
+    <div class="obj" id="item_boss" onclick="openModal('🔭 Битва с Боссом', 'В подзорную трубу видно Глубоководного Краба! Скоро сюда можно будет зайти и ударить его за ракушки.')">
       <img src="https://i.postimg.cc/rsHHXdLb/1000041291-Photoroom.png" alt="Подзорная труба" />
     </div>
 
-    <div class="obj" id="decor_plant1" data-title="Подушка" onclick="if(!editMode) showBubble('Мягкая подушка! Неве любит на ней дремать.')">
+    <div class="obj" id="decor_plant1" onclick="showBubble('Мягкая подушка на подоконнике! Неве любит смотреть с неё на море.')">
       <img src="https://i.postimg.cc/MKDDQMLb/1000041296-Photoroom.png" alt="Подушка" />
     </div>
 
-    <div class="obj" id="decor_plant2" data-title="Игрушка" onclick="if(!editMode) showBubble('Любимая игрушка Неве! *писк-писк*')">
+    <div class="obj" id="decor_plant2" onclick="showBubble('Любимый плюшевый зайка Неве! *писк-писк*')">
       <img src="https://i.postimg.cc/x1p3srnP/1000041297-Photoroom.png" alt="Игрушка" />
     </div>
 
-    <div class="obj" id="item_inventory" data-title="Сундук" onclick="if(!editMode) openModal('🧳 Инвентарь и Гардероб', 'Тут будут лежать твои вкусняшки, костюмы для Неве и трофеи с Босса.')">
+    <div class="obj" id="item_inventory" onclick="openModal('🧳 Инвентарь и Гардероб', 'Тут будут лежать твои вкусняшки, костюмы для Неве и трофеи с Босса.')">
       <img src="https://i.postimg.cc/9fzqzr3L/1000041288-Photoroom.png" alt="Сундук" />
     </div>
 
-    <div class="obj" id="item_shop" data-title="Корзинка" onclick="if(!editMode) openModal('🐚 Магазин Ракушек', 'Скоро здесь можно будет купить вкусняшки, одежду для Неве и декор для домика!')">
+    <div class="obj" id="item_shop" onclick="openModal('🐚 Магазин Ракушек', 'Скоро здесь можно будет купить вкусняшки, одежду для Неве и декор для домика!')">
       <img src="https://i.postimg.cc/rph3CZPw/1000041293-Photoroom.png" alt="Магазин" />
     </div>
 
     <div class="speech-bubble" id="speechBubble">Пиии! 🦦</div>
-    <div class="obj" id="neve" data-title="Неве" onclick="if(!editMode) petNeve(event)">
+    <div class="obj" id="neve" onclick="petNeve(event)">
       <img id="neveImg" src="https://i.postimg.cc/Kjm06nVJ/1000041302-Photoroom.png" alt="Неве" />
     </div>
 
@@ -369,14 +314,12 @@
       <div class="modal" onclick="event.stopPropagation()">
         <h3 id="modalTitle">Заголовок</h3>
         <p id="modalText">Описание</p>
-        <textarea id="exportArea" style="display:none;" readonly></textarea>
-        <button class="modal-btn" onclick="closeModal()">Закрыть</button>
+        <button class="modal-btn" onclick="closeModal()">Понятно</button>
       </div>
     </div>
 
-    <!-- Нижняя панель -->
+    <!-- Мини-панель для теста -->
     <div class="dev-bar">
-      <button class="dev-btn" id="editToggleBtn" onclick="toggleEditMode()">✏️ Редактор</button>
       <button class="dev-btn" onclick="setTimeOfDay('morning')">🌅</button>
       <button class="dev-btn" onclick="setTimeOfDay('day')">☀️</button>
       <button class="dev-btn" onclick="setTimeOfDay('evening')">🌇</button>
@@ -423,8 +366,6 @@
     };
 
     let currentTime = "day", baseMood = "idle", reactTimer = null, bubbleTimer = null;
-    let editMode = false, selectedEl = null, dragging = false;
-    let startX = 0, startY = 0, startLeft = 0, startTop = 0;
 
     const scene = document.getElementById("scene");
     const neveEl = document.getElementById("neve");
@@ -432,107 +373,10 @@
     const lampEl = document.getElementById("lamp");
     const bubbleEl = document.getElementById("speechBubble");
 
-    function toggleEditMode() {
-      editMode = !editMode;
-      scene.classList.toggle("edit-mode", editMode);
-      document.getElementById("editorPanel").classList.toggle("visible", editMode);
-      document.getElementById("editToggleBtn").classList.toggle("active", editMode);
-      if (!editMode && selectedEl) {
-        selectedEl.classList.remove("selected");
-        selectedEl = null;
-      }
-    }
-
-    function selectObj(el) {
-      if (selectedEl) selectedEl.classList.remove("selected");
-      selectedEl = el;
-      selectedEl.classList.add("selected");
-      const z = getComputedStyle(el).zIndex;
-      const w = Math.round((el.offsetWidth / scene.offsetWidth) * 100);
-      document.getElementById("selectedName").textContent = `${el.dataset.title} (${w}%, слой ${z})`;
-    }
-
-    function resizeSelected(delta) {
-      if (!selectedEl) return;
-      const curW = (selectedEl.offsetWidth / scene.offsetWidth) * 100;
-      const nextW = Math.max(8, Math.min(140, Math.round(curW + delta)));
-      selectedEl.style.width = nextW + "%";
-      selectObj(selectedEl);
-    }
-
-    function layerSelected(delta) {
-      if (!selectedEl) return;
-      const curZ = parseInt(getComputedStyle(selectedEl).zIndex) || 10;
-      selectedEl.style.zIndex = Math.max(1, Math.min(24, curZ + delta));
-      selectObj(selectedEl);
-    }
-
-    function flipSelected() {
-      if (!selectedEl) return;
-      const img = selectedEl.querySelector("img");
-      const isFlipped = img.dataset.flipped === "1" || getComputedStyle(img).transform.includes("-1");
-      img.dataset.flipped = isFlipped ? "0" : "1";
-      img.style.transform = isFlipped ? "scaleX(1)" : "scaleX(-1)";
-    }
-
-    function exportCSS() {
-      const ids = ["item_profile", "lamp", "item_boss", "item_inventory", "item_shop", "decor_plant1", "decor_plant2", "decor_rug", "neve"];
-      const rectS = scene.getBoundingClientRect();
-      let css = "";
-      ids.forEach(id => {
-        const el = document.getElementById(id);
-        const r = el.getBoundingClientRect();
-        const left = (((r.left - rectS.left) / rectS.width) * 100).toFixed(1);
-        const top = (((r.top - rectS.top) / rectS.height) * 100).toFixed(1);
-        const width = ((r.width / rectS.width) * 100).toFixed(1);
-        const z = getComputedStyle(el).zIndex;
-        css += `#${id} { left: ${left}%; top: ${top}%; width: ${width}%; z-index: ${z}; }\n`;
-        const img = el.querySelector("img");
-        if (img && img.style.transform === "scaleX(-1)") {
-          css += `#${id} img { transform: scaleX(-1); }\n`;
-        }
-      });
-
-      if (navigator.clipboard) navigator.clipboard.writeText(css).catch(() => {});
-      document.getElementById("modalTitle").textContent = "📋 Координаты готовы!";
-      document.getElementById("modalText").textContent = "Код скопирован (или скопируй его из окна ниже) и отправь мне в чат:";
-      const area = document.getElementById("exportArea");
-      area.style.display = "block";
-      area.value = css;
-      document.getElementById("modalBackdrop").classList.add("open");
-    }
-
-    // Перетаскивание пальцем / мышкой
-    document.querySelectorAll(".obj").forEach(el => {
-      el.addEventListener("pointerdown", e => {
-        if (!editMode) return;
-        e.preventDefault();
-        selectObj(el);
-        dragging = true;
-        const rectS = scene.getBoundingClientRect();
-        const rectE = el.getBoundingClientRect();
-        startX = e.clientX;
-        startY = e.clientY;
-        startLeft = rectE.left - rectS.left;
-        startTop = rectE.top - rectS.top;
-        el.setPointerCapture(e.pointerId);
-      });
-
-      el.addEventListener("pointermove", e => {
-        if (!editMode || !dragging || selectedEl !== el) return;
-        const rectS = scene.getBoundingClientRect();
-        const newLeft = ((startLeft + (e.clientX - startX)) / rectS.width) * 100;
-        const newTop = ((startTop + (e.clientY - startY)) / rectS.height) * 100;
-        el.style.left = newLeft.toFixed(1) + "%";
-        el.style.top = newTop.toFixed(1) + "%";
-      });
-
-      el.addEventListener("pointerup", () => { dragging = false; });
-      el.addEventListener("pointercancel", () => { dragging = false; });
-    });
-
     function setTimeOfDay(time) {
       currentTime = time;
+      scene.classList.remove("time-morning", "time-day", "time-evening", "time-night");
+      scene.classList.add("time-" + time);
       scene.style.backgroundImage = `url("${ASSETS.rooms[time]}")`;
       lampEl.classList.toggle("is-on", time === "evening" || time === "night");
       neveImg.src = time === "night" ? ASSETS.neve.sleep : ASSETS.neve[baseMood];
@@ -591,7 +435,6 @@
       if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
       document.getElementById("modalTitle").textContent = title;
       document.getElementById("modalText").textContent = text;
-      document.getElementById("exportArea").style.display = "none";
       document.getElementById("modalBackdrop").classList.add("open");
     }
 
